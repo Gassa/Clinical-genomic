@@ -573,6 +573,10 @@ def logout():
 # ══ ADMIN DASHBOARD ══════════════════════════════════════════════════════
 
 
+@app.route("/google414f97e71ecb50c2.html")
+def google_site_verification():
+    return "google-site-verification: google414f97e71ecb50c2.html", 200, {"Content-Type": "text/html; charset=utf-8"}
+
 @app.route("/robots.txt")
 def robots_txt():
     txt = """User-agent: *
