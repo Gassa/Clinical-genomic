@@ -572,6 +572,30 @@ def logout():
 
 # ══ ADMIN DASHBOARD ══════════════════════════════════════════════════════
 
+
+@app.route("/robots.txt")
+def robots_txt():
+    txt = """User-agent: *
+Allow: /$
+Allow: /landing
+Allow: /login
+Disallow: /app
+Disallow: /api/
+Disallow: /patients
+Disallow: /admin
+Sitemap: https://clinical-genomic.onrender.com/sitemap.xml
+"""
+    return txt, 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://clinical-genomic.onrender.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://clinical-genomic.onrender.com/login</loc><priority>0.5</priority></url>
+</urlset>"""
+    return xml, 200, {"Content-Type": "application/xml"}
+
 @app.route("/landing")
 def landing():
     return render_template("landing.html")
