@@ -1466,7 +1466,7 @@ def notify_clinvar():
     # Récupérer tous les utilisateurs depuis Supabase
     import urllib.request as _ur, json as _json
     SUPA_URL = "https://rfbayzcgceiyxdmxaoml.supabase.co"
-    SUPA_KEY = os.environ.get("SUPABASE_KEY", "")
+    SUPA_KEY = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY", "")
     hdrs = {"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}"}
     
     try:
@@ -2581,7 +2581,7 @@ def admin_logout():
 def admin_dashboard():
     import urllib.request as _ur, json as _json
     SUPA_URL = "https://rfbayzcgceiyxdmxaoml.supabase.co"
-    SUPA_KEY = os.environ.get("SUPABASE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmYmF5emNnY2VpeXhkbXhhb21sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MzExNDMsImV4cCI6MjA5MTAwNzE0M30.ydhV6XhQowpGWoarjVfDz25kIFLrXr2UxkEWRXiLz70")
+    SUPA_KEY = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmYmF5emNnY2VpeXhkbXhhb21sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MzExNDMsImV4cCI6MjA5MTAwNzE0M30.ydhV6XhQowpGWoarjVfDz25kIFLrXr2UxkEWRXiLz70")
     hdrs = {"apikey": SUPA_KEY, "Authorization": f"Bearer {SUPA_KEY}"}
     
     try:
