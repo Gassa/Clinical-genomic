@@ -107,6 +107,9 @@ def is_medical_query(query: str) -> tuple:
 
 
 # ── Langue des réponses de l'IA : suit le choix EN/FR de l'interface (cookie sgs_lang) ──
+from sgs_models import MODEL_MAIN, MODEL_FAST, MODEL_TOP, install_model_fallback
+install_model_fallback()
+
 def _sgs_ui_lang():
     try:
         from flask import request, has_request_context
@@ -2048,7 +2051,7 @@ def ai_rcp():
         api_key = user_api_key or os.environ.get("ANTHROPIC_API_KEY", "")
         client = anthropic.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=1000,
             messages=[{"role": "user", "content": synthesis_prompt}]
         )
@@ -2133,7 +2136,7 @@ def rcp_consultation_route():
             import anthropic, os
             client = anthropic.Anthropic(api_key=user_api_key or os.environ.get("ANTHROPIC_API_KEY",""))
             resp = client.messages.create(
-                model="claude-haiku-4-5-20251001", max_tokens=1000,
+                model=MODEL_FAST, max_tokens=1000,
                 messages=[{"role":"user","content":synthesis_prompt}])
             synthesis = resp.content[0].text if resp.content else ""
         except Exception as e:
@@ -2272,7 +2275,7 @@ def generate_soap_summary():
         )
         client = _ant.Anthropic(api_key=api_key)
         resp = client.messages.create(
-            model="claude-haiku-4-5-20251001", max_tokens=1500,
+            model=MODEL_FAST, max_tokens=1500,
             messages=[{"role": "user", "content": prompt}]
         )
         return jsonify({"success": True, "soap": resp.content[0].text if resp.content else ""})
@@ -2411,7 +2414,7 @@ Format:
         content.append({"type":"text","text":user_txt})
         client = _anth.Anthropic(api_key=api_key)
         resp = client.messages.create(
-            model="claude-opus-4-6", max_tokens=4000,
+            model=MODEL_TOP, max_tokens=4000,
             system=system,
             messages=[{"role":"user","content":content}]
         )
@@ -2574,7 +2577,7 @@ Compare les deux images histologiques (avant/apres traitement) et reponds UNIQUE
         ]
         client = _anth.Anthropic(api_key=api_key)
         resp = client.messages.create(
-            model="claude-opus-4-6", max_tokens=2000,
+            model=MODEL_TOP, max_tokens=2000,
             system=system,
             messages=[{"role":"user","content":content}]
         )
@@ -2970,7 +2973,7 @@ def stream_clinician():
         def generate():
             client = _anthropic.Anthropic(api_key=api_key)
             with client.messages.stream(
-                model="claude-haiku-4-5-20251001",
+                model=MODEL_FAST,
                 max_tokens=1000,
                 system=system,
                 messages=api_msgs
@@ -3046,7 +3049,7 @@ Classe ACMG: Pathogène, Probablement pathogène, VUS, Probablement bénin, Bén
         import anthropic as _anth
         client = _anth.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=3000,
             system=system_prompt,
             messages=[{"role": "user", "content": user_msg}]
@@ -3228,7 +3231,7 @@ Si donnee absente: null."""
             user_msg += "\n\nContexte: " + context
         import anthropic as _anth
         client = _anth.Anthropic(api_key=api_key)
-        response = client.messages.create(model="claude-haiku-4-5-20251001", max_tokens=3000,
+        response = client.messages.create(model=MODEL_FAST, max_tokens=3000,
             system=system_prompt, messages=[{"role":"user","content":user_msg}])
         import json as _json
         raw = response.content[0].text.strip().replace("```json","").replace("```","").strip()
@@ -3268,7 +3271,7 @@ Si donnee absente: null."""
             user_msg += "\n\nContexte: " + context
         import anthropic as _anth
         client = _anth.Anthropic(api_key=api_key)
-        response = client.messages.create(model="claude-haiku-4-5-20251001", max_tokens=3000,
+        response = client.messages.create(model=MODEL_FAST, max_tokens=3000,
             system=system_prompt, messages=[{"role":"user","content":user_msg}])
         import json as _json
         raw = response.content[0].text.strip().replace("```json","").replace("```","").strip()
@@ -3311,7 +3314,7 @@ Si donnee absente: null."""
             user_msg += "\n\nContexte: " + context
         import anthropic as _anth
         client = _anth.Anthropic(api_key=api_key)
-        response = client.messages.create(model="claude-haiku-4-5-20251001", max_tokens=3000,
+        response = client.messages.create(model=MODEL_FAST, max_tokens=3000,
             system=system_prompt, messages=[{"role":"user","content":user_msg}])
         import json as _json
         raw = response.content[0].text.strip().replace("```json","").replace("```","").strip()
@@ -3566,7 +3569,7 @@ Format de réponse:
 
         client = _anth.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL_MAIN,
             max_tokens=4000,
             system=system_prompt,
             messages=[{"role":"user","content":user_msg}]
@@ -3986,7 +3989,7 @@ Format:
 
         client = _anth.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=MODEL_MAIN,
             max_tokens=4000,
             system=system_prompt,
             messages=[{"role":"user","content":user_msg}]
@@ -4053,7 +4056,7 @@ Format:
 
         client = _anth.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=2000,
             system=system_prompt,
             messages=[{"role":"user","content":user_msg}]

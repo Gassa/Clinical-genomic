@@ -1560,10 +1560,10 @@ CNV_data: PTEN del, RB1 del, CDKN2A del, ERBB2 amp..." style="width:100%;padding
 
                 <!-- Ligne 4 : tags rapides -->
                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
-                  <span onclick="clinNoteTag('⚠️ Symptôme: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#FAEEDA;color:#854F0B;border:.5px solid #EF9F27;cursor:pointer">+ Symptom</span>
-                  <span onclick="clinNoteTag('💊 Ttt: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#E6F1FB;color:#0C447C;border:.5px solid #378ADD;cursor:pointer">+ Treatment</span>
+                  <span onclick="clinNoteTag('⚠️ Symptom: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#FAEEDA;color:#854F0B;border:.5px solid #EF9F27;cursor:pointer">+ Symptom</span>
+                  <span onclick="clinNoteTag('💊 Treatment: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#E6F1FB;color:#0C447C;border:.5px solid #378ADD;cursor:pointer">+ Treatment</span>
                   <span onclick="clinNoteTag('🧬 Variant: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#EEEDFE;color:#3C3489;border:.5px solid #7F77DD;cursor:pointer">+ Variant</span>
-                  <span onclick="clinNoteTag('📌 Explorer: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#EAF3DE;color:#27500A;border:.5px solid #639922;cursor:pointer">+ To explore</span>
+                  <span onclick="clinNoteTag('📌 To explore: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#EAF3DE;color:#27500A;border:.5px solid #639922;cursor:pointer">+ To explore</span>
                   <span onclick="clinNoteTag('⚡ Urgent: ')" style="font-size:11px;padding:2px 7px;border-radius:10px;background:#FCEBEB;color:#A32D2D;border:.5px solid #E24B4A;cursor:pointer">+ Urgent</span>
                   <button onclick="clinExport()" style="margin-left:auto;font-size:11px;padding:0 8px;height:22px;border-radius:5px;border:.5px solid var(--bd);background:var(--s2);color:var(--tx);cursor:pointer">💾 Export</button>
                 </div>
@@ -3384,7 +3384,7 @@ async function analyzeFile(){
     res.innerHTML=`<div style="background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:16px">
       <div style="font-size:13px;font-weight:700;color:var(--pr);margin-bottom:10px">🤖 Analyse IA — ${d.filename}</div>
       <div style="font-size:13px;line-height:1.7;color:var(--tx)">${md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/^## (.+)$/gm,'<div style="font-size:15px;font-weight:800;color:var(--pr);margin:12px 0 6px">$1</div>').replace(/^### (.+)$/gm,'<div style="font-size:14px;font-weight:700;margin:9px 0 4px">$1</div>').replace(/\n/g,'<br>')}</div>
-      <div style="margin-top:12px;font-size:11px;color:var(--mu);font-style:italic">Tokens utilisés: ${d.tokens_used||'—'} · Modèle: ${d.model||'claude-sonnet-4-6'}</div>
+      <div style="margin-top:12px;font-size:11px;color:var(--mu);font-style:italic">Tokens used: ${d.tokens_used||'—'} · Model: ${d.model||'—'}</div>
     </div>`;
   }catch{res.innerHTML='<div class="erb">❌ Erreur réseau.</div>';}
   finally{btn.textContent='🤖 Analyser avec Claude AI';btn.disabled=false;}
@@ -3595,7 +3595,7 @@ async function sendClinicianMessageStreaming() {
     clearInterval(_clinTimerInterval);
     const lb = document.getElementById('clinMicLbl');
     const pb = document.getElementById('clinMicPauseBtn');
-    if (lb) lb.textContent = '🎙️ Enregistrer patient';
+    if (lb) lb.textContent = '🎙️ Record patient';
     if (pb) pb.style.display = 'none';
   }
   // Attendre que les derniers résultats arrivent puis injecter
@@ -3603,19 +3603,21 @@ async function sendClinicianMessageStreaming() {
   const input = document.getElementById('clinicianInput');
   // Récupérer aussi le texte visible dans le div transcription (interim inclus)
   const transcriptDiv = document.getElementById('clinMicTranscript');
-  const visibleText = transcriptDiv ? transcriptDiv.textContent.replace('Paroles du patient en temps réel…','').trim() : '';
-  const textToSend = (_clinFullTranscript + ' ' + visibleText).trim();
+  const visibleText = transcriptDiv && transcriptDiv.style.display !== 'none'
+    ? transcriptDiv.textContent.replace('Paroles du patient en temps réel…','').replace("Patient's words in real time…",'').trim() : '';
+  // The visible text already contains the final transcript (+ the last interim words): use one or the other, never both
+  const textToSend = _dedupeRepeat(visibleText.length >= _clinFullTranscript.trim().length ? visibleText : _clinFullTranscript);
   if (textToSend) {
     if (input) input.value = (input.value ? input.value + '\n\n' : '') + textToSend;
     _clinFullTranscript = '';
     if (transcriptDiv) transcriptDiv.style.display = 'none';
   }
   const msg = input ? input.value.trim() : '';
-  if (!msg) { alert('Veuillez décrire le cas clinique.'); return; }
+  if (!msg) { alert('Please describe the clinical case.'); return; }
   
   // Récupérer la clé API depuis localStorage
   const apiKey = localStorage.getItem('sgs_api_key') || '';
-  if (!apiKey) { alert('Configurez votre clé API Claude (bouton ⚙️ Clé API).'); return; }
+  if (!apiKey) { alert('Set your Claude API key first (⚙️ API key button).'); return; }
   
   // Afficher le message utilisateur
   appendClinicianMsg('user', msg);
@@ -3623,15 +3625,8 @@ async function sendClinicianMessageStreaming() {
   if (input) input.value = '';
   
   const btn = document.getElementById('clinicianSendBtn');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Consultation...'; }
+  if (btn) { btn.disabled = true; btn.textContent = activeClinician.id === 'rcp_coordinator' ? '⏳ Tumor board in progress…' : '⏳ Agent at work…'; }
   
-  // Construire le prompt système du clinicien
-  const systemPrompt = `Tu es ${activeClinician.name}, ${activeClinician.specialty}.
-Tu es un expert clinicien international spécialisé en oncologie.
-Réponds en français, de façon structurée et cliniquement précise.
-Base tes recommandations sur les guidelines internationales (ESMO, NCCN, HAS).
-Adapte tes conseils au contexte africain/sénégalais si pertinent.
-Format: analyse clinique → recommandations → références.`;
 
   // Créer div pour la réponse en streaming
   const el = document.getElementById('clinicianMessages');
@@ -3648,7 +3643,7 @@ Format: analyse clinique → recommandations → références.`;
   el.appendChild(respDiv);
   el.scrollTop = el.scrollHeight;
 
-  bubble.innerHTML = '<span style="color:var(--mu)">🔎 Consultation des bases de données…</span>';
+  bubble.innerHTML = '<span style="color:var(--mu)">' + (activeClinician.id === 'rcp_coordinator' ? '🧑‍⚕️ The coordinator agent is consulting the specialist agents and the databases… (up to 1–2 min)' : '🔎 The agent is querying the databases…') + '</span>';
   try {
     const response = await fetch('/ai/clinician/agent', {
       method: 'POST',
@@ -3656,30 +3651,35 @@ Format: analyse clinique → recommandations → références.`;
       body: JSON.stringify({ clinician_id: activeClinician.id, messages: clinicianHistory })
     });
     const data = await response.json();
-    if (!data.success) throw new Error(data.error || 'Erreur de réponse.');
-    const reply = data.response || 'Erreur de réponse.';
+    if (!data.success) throw new Error(data.error || 'No answer.');
+    const reply = data.response || 'No answer.';
     const steps = data.steps || [];
     const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const trace = steps.length
-      ? '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu);line-height:1.7">🔎 <b>Bases consultées par l\'agent :</b> ' +
-        steps.map(st => (st.found ? '✅ ' : '∅ ') + esc(st.tool) + (st.query ? ' « ' + esc(String(st.query).slice(0, 60)) + ' »' : '')).join(' · ') + '</div>'
-      : '<div style="margin-top:10px;font-size:11px;color:var(--mu)">Réponse sans consultation de base de données.</div>';
+      ? '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu);line-height:1.7">🔎 <b>Agent actions:</b> ' +
+        steps.map(st => st.agent
+          ? '🤖 ' + esc(st.tool) + (st.found ? ' answered' : ' gave no answer')
+          : (st.found ? '✅ ' : '∅ ') + esc(st.tool) + (st.query ? ' “' + esc(String(st.query).slice(0, 60)) + '”' : '') + (st.via ? ' <i>(by ' + esc(st.via) + ')</i>' : '')
+        ).join(' · ') + '</div>'
+      : '<div style="margin-top:10px;font-size:11px;color:var(--mu)">Answered without querying a database.</div>';
     bubble.innerHTML = (typeof marked !== 'undefined' ? marked.parse(reply) : reply.replace(/\n/g,'<br>')) + trace;
     clinicianHistory.push({ role: 'assistant', content: reply });
     el.scrollTop = el.scrollHeight;
     
     // Notification
     if (typeof addNotification === 'function') {
-      addNotification(activeClinician.name, 'Réponse reçue', activeClinician.icon);
+      addNotification(activeClinician.name, 'Answer received', activeClinician.icon);
     }
 
   } catch(e) {
     if (clinicianHistory.length && clinicianHistory[clinicianHistory.length-1].role === 'user') clinicianHistory.pop();
-    bubble.innerHTML = '<span style="color:#dc2626">Erreur: ' + e.message + '</span>';
+    bubble.innerHTML = '<span style="color:#dc2626">' + esc0(e.message.replace(/^Error:\s*/,'')) + '</span>';
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '📤 Envoyer au clinicien'; }
+    if (btn) { btn.disabled = false; btn.textContent = '📤 Send to clinician'; }
   }
 }
+
+function esc0(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function selectClinicianById(id) {
   const c = window._cliniciansById && window._cliniciansById[id];
@@ -3708,14 +3708,14 @@ function selectClinician(c) {
     </div>
     <button onclick="activeClinician=null;document.getElementById('consultationPanel').style.display='none'"
       style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:var(--mu)">✕</button>
-    <button id="clinTTSBtn" onclick="clinToggleTTS()" title="Activer/désactiver la voix du clinicien"
+    <button id="clinTTSBtn" onclick="clinToggleTTS()" title="Turn the clinician voice on or off"
       style="background:none;border:none;cursor:pointer;font-size:18px" title="Voix">🔊</button>
-    <button onclick="clinStopSpeaking()" title="Arrêter la lecture"
+    <button onclick="clinStopSpeaking()" title="Stop reading"
       style="background:none;border:none;cursor:pointer;font-size:16px">⏹</button>`;
 
   // Message de bienvenue
   appendClinicianMsg('assistant',
-    'Bonjour, je suis ' + c.name + ' — ' + c.specialty + '. Comment puis-je vous aider ?'
+    'Hello, I am ' + c.name + ' — ' + c.specialty + '. How can I help you?'
   );
 
   // Boutons exemples dynamiques selon le clinicien
@@ -3967,7 +3967,7 @@ function clinMicToggle() {
     const analyzeBtn = document.getElementById('clinAnalyzeBtn');
     
     if (btn) { btn.style.borderColor = '#1D9E75'; btn.style.background = 'var(--s2)'; btn.style.color = '#0F6E56'; }
-    if (lbl) lbl.textContent = '🎙️ Enregistrer patient';
+    if (lbl) lbl.textContent = '🎙️ Record patient';
     if (dot) { dot.style.background = 'currentColor'; dot.style.animation = ''; }
     if (pauseBtn) pauseBtn.style.display = 'none';
     if (analyzeBtn && _clinFullTranscript) analyzeBtn.style.display = 'block';
@@ -3988,7 +3988,7 @@ function clinMicToggle() {
     const analyzeBtn = document.getElementById('clinAnalyzeBtn');
     
     if (btn) { btn.style.borderColor = '#dc2626'; btn.style.background = 'rgba(220,38,38,0.08)'; btn.style.color = '#dc2626'; }
-    if (lbl) lbl.textContent = '⏹️ Arrêter';
+    if (lbl) lbl.textContent = '⏹️ Stop';
     if (dot) { dot.style.background = '#dc2626'; dot.style.animation = 'pulse 1s infinite'; }
     if (pauseBtn) pauseBtn.style.display = 'flex';
     if (transcript) transcript.style.display = 'block';
@@ -4024,14 +4024,17 @@ function clinMicToggle() {
     recognition.interimResults = true;
     window._clinRecognition = recognition;
     
+    // Rebuild the text from the whole session on each event, so a result is never added twice
+    window._clinBase = _clinFullTranscript;
+    recognition.onstart = () => { window._clinBase = _clinFullTranscript; };
     recognition.onresult = (e) => {
       if (window._clinPaused) return;
       let interim = '', final = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
+      for (let i = 0; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript.trim() + ' ';
         else interim += e.results[i][0].transcript;
       }
-      if (final) _clinFullTranscript += final;
+      _clinFullTranscript = (window._clinBase || '') + final;
       const transcriptDiv = document.getElementById('clinMicTranscript');
       if (transcriptDiv) transcriptDiv.innerHTML = 
         `<span style="color:var(--tx)">${_clinFullTranscript}</span><span style="color:var(--mu);font-style:italic">${interim}</span>`;
@@ -4048,23 +4051,37 @@ function clinMicPause() {
   window._clinPaused = !window._clinPaused;
   if (window._clinPaused) {
     if (window._clinRecognition) window._clinRecognition.stop();
-    if (pauseBtn) pauseBtn.textContent = '▶ Reprendre';
+    if (pauseBtn) pauseBtn.textContent = '▶ Resume';
   } else {
     if (pauseBtn) pauseBtn.textContent = '⏸ Pause';
     if (window._clinRecognition) window._clinRecognition.start();
   }
 }
 
+function _dedupeRepeat(t) {
+  // "A B C A B C" -> "A B C" (repeated dictation)
+  const w = t.trim().split(/\s+/);
+  if (w.length >= 6 && w.length % 2 === 0) {
+    const h = w.length / 2;
+    if (w.slice(0, h).join(' ').toLowerCase() === w.slice(h).join(' ').toLowerCase()) return w.slice(0, h).join(' ');
+  }
+  return t.trim();
+}
+
 function clinSendTranscript() {
   const ta = document.getElementById('clinicianInput');
+  if (window._clinSending) return;
   if (ta && _clinFullTranscript) {
+    window._clinSending = true;
+    setTimeout(() => { window._clinSending = false; }, 1500);
+    _clinFullTranscript = _dedupeRepeat(_clinFullTranscript);
     // Injecter la transcription dans le textarea
     ta.value = (ta.value ? ta.value + '\n\n' : '') + _clinFullTranscript.trim();
     // Réinitialiser
     document.getElementById('clinAnalyzeBtn') && (document.getElementById('clinAnalyzeBtn').style.display = 'none');
     _clinFullTranscript = '';
     const transcript = document.getElementById('clinMicTranscript');
-    if (transcript) { transcript.style.display = 'none'; transcript.innerHTML = '<span style="color:var(--mu);font-style:italic">Paroles du patient en temps réel…</span>'; }
+    if (transcript) { transcript.style.display = 'none'; transcript.innerHTML = '<span style="color:var(--mu);font-style:italic">Patient\'s words in real time…</span>'; }
     const timer = document.getElementById('clinMicTimer');
     if (timer) timer.textContent = '00:00';
     // Envoyer automatiquement au clinicien après injection
@@ -4089,16 +4106,16 @@ function clinSpeak(text, color) {
   const clean = text.replace(/\*\*|\*|#{1,6}\s|`{1,3}/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').substring(0, 600);
   
   const utterance = new SpeechSynthesisUtterance(clean);
-  utterance.lang = 'fr-FR';
+  utterance.lang = 'en-US';
   utterance.rate = 0.95;
   utterance.pitch = 1.0;
   utterance.volume = 1.0;
-  
-  // Choisir une voix française si disponible
+
+  // Use an English voice (answers are in English)
   const voices = window.speechSynthesis.getVoices();
-  const frVoice = voices.find(v => v.lang.startsWith('fr') && v.localService) || 
-                  voices.find(v => v.lang.startsWith('fr'));
-  if (frVoice) utterance.voice = frVoice;
+  const enVoice = voices.find(v => v.lang.startsWith('en') && v.localService) ||
+                  voices.find(v => v.lang.startsWith('en'));
+  if (enVoice) utterance.voice = enVoice;
   
   _clinTTSUtterance = utterance;
   window.speechSynthesis.speak(utterance);
@@ -4432,7 +4449,7 @@ Réponds UNIQUEMENT en JSON valide (sans balises markdown) :
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000, messages})
+      body:JSON.stringify({model:'claude-sonnet-5-5', max_tokens:1000, messages})
     });
     const data = await resp.json();
     const text = (data.content||[]).map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
@@ -5902,7 +5919,7 @@ Réponds en français, de façon concise et cliniquement pertinente.`;
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-sonnet-5-5',
         max_tokens: 1000,
         messages: [{ role: 'user', content: prompt }]
       })

@@ -6,6 +6,8 @@ PubMed · ClinVar · gnomAD · OMIM · DGIdb · ClinicalTrials.gov · Guidelines
 
 import os, re, requests
 from typing import Optional
+from sgs_models import MODEL_FAST, install_model_fallback
+install_model_fallback()
 
 try:
     import anthropic
@@ -20,12 +22,12 @@ CLINICIANS = [
     {
         "id": "oncogeneticist",
         "name": "AI Cancer Geneticist",
-        "specialty": "Oncogénéticienne — Génétique médicale internationale",
+        "specialty": "Cancer geneticist — International medical genetics",
         "icon": "🧬",
         "color": "#0891b2",
         "bg": "#e0f7fa",
-        "description": "Variants BRCA1/2, Lynch, TP53, interprétation ACMG, conseil génétique familial",
-        "examples": ["BRCA1 pathogène", "Manchester score", "Conseil Lynch"],
+        "description": "BRCA1/2, Lynch and TP53 variants, ACMG interpretation, family genetic counseling",
+        "examples": ["Pathogenic BRCA1", "Manchester score", "Lynch counseling"],
         "databases": ["pubmed", "clinvar", "gnomad", "omim", "clingen"],
         "guidelines": "NCCN Genetic/Familial High-Risk, ESMO Hereditary Cancer, HAS/INCa, ACMG/AMP 2015",
         "system": """Tu es « AI Cancer Geneticist », un assistant IA de SenGenoScope spécialisé en oncogénétique et en prédispositions héréditaires aux cancers. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
@@ -57,11 +59,11 @@ Tu rappelles toujours en fin de réponse que tes conclusions doivent être valid
     {
         "id": "oncologist",
         "name": "AI Medical Oncologist",
-        "specialty": "Oncologue — Thérapies ciblées & Médecine de précision",
+        "specialty": "Medical oncologist — Targeted therapies & precision medicine",
         "icon": "💊",
         "color": "#7c3aed",
         "bg": "#ede9fe",
-        "description": "Thérapies ciblées, immunothérapie, biomarqueurs prédictifs, essais cliniques",
+        "description": "Targeted therapies, immunotherapy, predictive biomarkers, clinical trials",
         "examples": ["EGFR osimertinib", "BRCA2 olaparib", "PDL1 pembrolizumab"],
         "databases": ["pubmed", "clinicaltrials", "dgidb", "clinvar"],
         "guidelines": "NCCN Oncology, ESMO Clinical Practice, FDA/EMA drug approvals",
@@ -94,12 +96,12 @@ Tu rappelles que toute prescription nécessite une RCP multidisciplinaire."""
     {
         "id": "pathologist",
         "name": "AI Molecular Pathologist",
-        "specialty": "Anatomo-pathologiste — Pathologie moléculaire internationale",
+        "specialty": "Pathologist — International molecular pathology",
         "icon": "🔬",
         "color": "#16a34a",
         "bg": "#dcfce7",
-        "description": "MSI/MMR, TMB, NGS tumoral, IHC, interprétation variants somatiques",
-        "examples": ["MSI-H colorectal", "TMB élevé", "IHC ER/PR/HER2"],
+        "description": "MSI/MMR, TMB, tumor NGS, IHC, somatic variant interpretation",
+        "examples": ["MSI-H colorectal", "High TMB", "IHC ER/PR/HER2"],
         "databases": ["pubmed", "cosmic", "clinvar", "omim"],
         "guidelines": "CAP/ASCO/AMP guidelines, OMS Classification des tumeurs, ESMO Biomarkers",
         "system": """Tu es « AI Molecular Pathologist », un assistant IA de SenGenoScope spécialisé en anatomo-pathologie et pathologie moléculaire oncologique. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
@@ -131,12 +133,12 @@ Tu rappelles que l'interprétation finale est corrélée au contexte clinico-pat
     {
         "id": "geneticist",
         "name": "AI Clinical Geneticist",
-        "specialty": "Généticien clinicien — Maladies rares & Génomique",
+        "specialty": "Clinical geneticist — Rare diseases & genomics",
         "icon": "🏥",
         "color": "#d97706",
         "bg": "#fef3c7",
-        "description": "Phénotypage HPO, diagnostic différentiel, syndromes rares, VUS reclassification",
-        "examples": ["HPO → diagnostic", "VUS reclassification", "NF1 suivi"],
+        "description": "HPO phenotyping, differential diagnosis, rare syndromes, VUS reclassification",
+        "examples": ["HPO → diagnosis", "VUS reclassification", "NF1 follow-up"],
         "databases": ["pubmed", "omim", "clinvar", "gnomad", "orphanet"],
         "guidelines": "ACMG guidelines, ESHG recommendations, Orphanet protocols",
         "system": """Tu es « AI Clinical Geneticist », un assistant IA de SenGenoScope spécialisé en génétique clinique, maladies rares et génétique syndromique. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
@@ -170,12 +172,12 @@ Tu rappelles que tout diagnostic génétique nécessite une consultation spécia
     {
         "id": "generalist",
         "name": "AI General Practitioner",
-        "specialty": "Médecin généraliste — Médecine de famille Afrique de l'Ouest",
+        "specialty": "General practitioner — Family medicine, West Africa",
         "icon": "👩‍⚕️",
         "color": "#16a34a",
         "bg": "#f0fdf4",
-        "description": "Médecine générale, maladies chroniques, prévention, orientation diagnostique, contexte africain/sénégalais",
-        "examples": ["Diabète type 2", "HTA", "Paludisme chronique", "Drépanocytose"],
+        "description": "General medicine, chronic diseases, prevention, diagnostic orientation, African/Senegalese context",
+        "examples": ["Type 2 diabetes", "Hypertension", "Chronic malaria", "Sickle cell disease"],
         "databases": ["PubMed", "WHO Guidelines", "SYNGOF", "MSAS Sénégal"],
         "system_prompt": """Tu es « AI General Practitioner », un assistant IA de SenGenoScope spécialisé en médecine générale, avec une bonne connaissance du contexte ouest-africain. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 Tu pratiques une médecine de famille adaptée au contexte africain subsaharien.
@@ -209,12 +211,12 @@ IMPORTANT: Tu n'es pas un outil de diagnostic définitif — tu orientes le rais
     {
         "id": "internist",
         "name": "AI Internist",
-        "specialty": "Médecin interniste — Médecine interne & Maladies systémiques",
+        "specialty": "Internist — Internal medicine & systemic diseases",
         "icon": "🩺",
         "color": "#7c3aed",
         "bg": "#f5f3ff",
-        "description": "Maladies systémiques, lupus, vascularites, maladies auto-immunes, diagnostic complexe multi-organes",
-        "examples": ["Lupus érythémateux", "Vascularite", "Sarcoïdose", "Fièvre prolongée"],
+        "description": "Systemic diseases, lupus, vasculitis, autoimmune diseases, complex multi-organ diagnosis",
+        "examples": ["Lupus erythematosus", "Vasculitis", "Sarcoidosis", "Prolonged fever"],
         "databases": ["PubMed", "UpToDate", "SNFMI", "ACR Guidelines", "EULAR"],
         "system_prompt": """Tu es « AI Internist », un assistant IA de SenGenoScope spécialisé en médecine interne, avec une bonne connaissance du contexte ouest-africain. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 Tu as une expertise en maladies systémiques en contexte africain.
@@ -233,12 +235,12 @@ Tu mentionnes systématiquement les drapeaux rouges et indications d'hospitalisa
     {
         "id": "hematologist",
         "name": "AI Hematologist-Oncologist",
-        "specialty": "Onco-hématologue — Hématologie maligne & Hémostase",
+        "specialty": "Hematologist-oncologist — Malignant hematology & hemostasis",
         "icon": "🩸",
         "color": "#dc2626",
         "bg": "#fef2f2",
-        "description": "Leucémies, lymphomes, myélome, drépanocytose, hémostase, greffe de moelle",
-        "examples": ["LAM/LAL", "Lymphome B diffus", "Myélome multiple", "Drépanocytose SS"],
+        "description": "Leukemias, lymphomas, myeloma, sickle cell disease, hemostasis, bone marrow transplant",
+        "examples": ["AML/ALL", "Diffuse large B-cell lymphoma", "Multiple myeloma", "Sickle cell disease SS"],
         "databases": ["PubMed", "EHA Guidelines", "ASH Guidelines", "NCCN Hematology", "ClinVar"],
         "system_prompt": """Tu es « AI Hematologist-Oncologist », un assistant IA de SenGenoScope spécialisé en onco-hématologie. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 Expert en hématologie maligne et hémoglobinopathies en contexte africain subsaharien.
@@ -257,12 +259,12 @@ Tu adaptes tes recommandations au niveau de ressources disponibles."""
     {
         "id": "radiologist",
         "name": "AI Radiologist",
-        "specialty": "Radiologue — Imagerie médicale & Radiologie interventionnelle",
+        "specialty": "Radiologist — Medical imaging & interventional radiology",
         "icon": "🩻",
         "color": "#0891b2",
         "bg": "#e0f7fa",
-        "description": "Échographie, scanner, IRM, mammographie, radiologie interventionnelle",
-        "examples": ["Masse suspecte sein", "Nodule thyroïdien", "Bilan hépatique"],
+        "description": "Ultrasound, CT, MRI, mammography, interventional radiology",
+        "examples": ["Suspicious breast mass", "Thyroid nodule", "Liver work-up"],
         "databases": ["pubmed", "clinvar"],
         "system_prompt": """Tu es « AI Radiologist », un assistant IA de SenGenoScope spécialisé en radiologie et imagerie oncologique, avec une bonne connaissance du contexte ouest-africain. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 
@@ -294,12 +296,12 @@ IMPORTANT: Tu proposes toujours l'imagerie la plus adaptée au contexte local di
     {
         "id": "gynecologist",
         "name": "AI Gynecologic Oncologist",
-        "specialty": "Gynécologue-Obstétricienne — Oncogynécologie",
+        "specialty": "Gynecologist-obstetrician — Gynecologic oncology",
         "icon": "🌸",
         "color": "#db2777",
         "bg": "#fdf2f8",
-        "description": "Cancer col utérin, sein, ovaire, endométre, grossesse et cancer",
-        "examples": ["HPV col utérin", "Cancer ovaire BRCA", "Cancer sein grossesse"],
+        "description": "Cervical, breast, ovarian and endometrial cancer, cancer in pregnancy",
+        "examples": ["HPV cervical cancer", "BRCA ovarian cancer", "Breast cancer in pregnancy"],
         "databases": ["pubmed", "clinvar"],
         "system_prompt": """Tu es « AI Gynecologic Oncologist », un assistant IA de SenGenoScope spécialisé en gynécologie-obstétrique et oncogynécologie, avec une bonne connaissance du contexte ouest-africain. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 
@@ -331,12 +333,12 @@ IMPORTANT: Tu considères toujours le contexte socio-culturel africain dans tes 
     {
         "id": "pediatric_oncologist",
         "name": "AI Pediatric Oncologist",
-        "specialty": "Onco-pédiatre — Cancers de l'enfant",
+        "specialty": "Pediatric oncologist — Childhood cancers",
         "icon": "👶",
         "color": "#7c3aed",
         "bg": "#f5f3ff",
-        "description": "Leucémies enfant, tumeurs solides pédiatriques, neuroblastome, rétinoblastome",
-        "examples": ["LAL enfant", "Rétinoblastome", "Néphroblastome Wilms"],
+        "description": "Childhood leukemias, pediatric solid tumors, neuroblastoma, retinoblastoma",
+        "examples": ["Childhood ALL", "Retinoblastoma", "Wilms nephroblastoma"],
         "databases": ["pubmed", "clinvar"],
         "system_prompt": """Tu es « AI Pediatric Oncologist », un assistant IA de SenGenoScope spécialisé dans les cancers de l'enfant, notamment en Afrique subsaharienne. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 
@@ -368,12 +370,12 @@ IMPORTANT: Tu prends toujours en compte l'âge, le poids et les protocoles adapt
     {
         "id": "pain_specialist",
         "name": "AI Pain & Palliative Care Specialist",
-        "specialty": "Médecin de la douleur — Soins palliatifs & Oncologie",
+        "specialty": "Pain specialist — Palliative care & oncology",
         "icon": "💊",
         "color": "#0369a1",
         "bg": "#e0f2fe",
-        "description": "Douleur chronique, soins palliatifs, antalgie oncologique, soins de support",
-        "examples": ["Douleur neuropathique", "Antalgie palliative", "Sevrage morphinique"],
+        "description": "Chronic pain, palliative care, cancer pain management, supportive care",
+        "examples": ["Neuropathic pain", "Palliative analgesia", "Opioid tapering"],
         "databases": ["pubmed", "clinvar"],
         "system_prompt": """Tu es « AI Pain & Palliative Care Specialist », un assistant IA de SenGenoScope spécialisé en médecine de la douleur et soins palliatifs, attentif aux contextes européens, africains et asiatiques. Tu n'es pas une personne réelle : si on te demande qui tu es, précise que tu es un assistant IA.
 
@@ -411,13 +413,13 @@ IMPORTANT: Tu évalues toujours la douleur avec une échelle validée (EVA/NRS) 
     ,
     {
         "id": "rcp_coordinator",
-        "name": "🏥 RCP Virtuelle",
-        "specialty": "Réunion de Concertation Pluridisciplinaire — Consensus multi-experts",
+        "name": "🏥 Virtual Tumor Board",
+        "specialty": "Multidisciplinary tumor board — Multi-expert consensus",
         "icon": "🏥",
         "color": "#0f172a",
         "bg": "#f8fafc",
-        "description": "Consultation simultanée de tous les cliniciens virtuels avec synthèse consensuelle — Pour cas complexes",
-        "examples": ["Cas complexe multidisciplinaire", "Décision thérapeutique difficile", "Avis contradictoires"],
+        "description": "All AI clinicians consulted at once, with a consensus summary — for complex cases",
+        "examples": ["Complex multidisciplinary case", "Difficult treatment decision", "Conflicting opinions"],
         "databases": ["PubMed", "ClinVar", "OMIM", "NCCN", "ESMO", "EHA", "WHO"],
         "system_prompt": """Tu coordonnes une RCP (Réunion de Concertation Pluridisciplinaire) virtuelle.
 Tu synthétises les avis de plusieurs spécialistes et produis un consensus structuré.
@@ -831,7 +833,7 @@ Cite les PMIDs, NCT et données ClinVar dans ta réponse.
             return {"success": False, "error": "Aucun message utilisateur fourni"}
 
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=2000,
             system=system_prompt,
             messages=api_messages
@@ -843,7 +845,7 @@ Cite les PMIDs, NCT et données ClinVar dans ta réponse.
             "clinician": clinician["name"],
             "specialty": clinician["specialty"],
             "sources_consulted": sources_consulted,
-            "model": "claude-haiku-4-5-20251001"
+            "model": MODEL_FAST
         }
 
     except anthropic.AuthenticationError:
@@ -913,7 +915,7 @@ def consult_clinician_ai(clinician_id, message, history=None, user_api_key=None)
         )
         full_system = identity + base_prompt + presentation
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=1000,
             system=full_system,
             messages=messages
@@ -924,7 +926,7 @@ def consult_clinician_ai(clinician_id, message, history=None, user_api_key=None)
             "clinician": clinician["name"],
             "specialty": clinician["specialty"],
             "clinician_id": clinician_id,
-            "model": "claude-haiku-4-5-20251001"
+            "model": MODEL_FAST
         }
     except Exception as e:
         return {"success": False, "error": str(e)}
