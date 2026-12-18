@@ -31,9 +31,9 @@ MAX_STEPS = int(os.environ.get("SGS_AGENT_MAX_STEPS", "5"))
 TOOLS = [
     {
         "name": "search_pubmed",
-        "description": "Search PubMed for recent scientific articles. Returns PMIDs, years, titles and short abstracts. Use precise English keywords (gene, variant, cancer type, drug).",
+        "description": "Search PubMed for scientific articles (most relevant first). Returns PMIDs, years, titles and short abstracts. Use 2 to 5 English keywords (gene, variant, cancer type, drug); MeSH terms and AND/OR are allowed. If nothing is found, the tool retries automatically with a simpler query and tells you which one worked.",
         "input_schema": {"type": "object", "properties": {
-            "query": {"type": "string", "description": "PubMed query, e.g. 'BRCA1 PARP inhibitor triple negative breast cancer'"},
+            "query": {"type": "string", "description": "PubMed query, e.g. 'opioid deprescribing cancer pain' or 'BRCA1 olaparib breast cancer'"},
             "max_results": {"type": "integer", "minimum": 1, "maximum": 8}},
             "required": ["query"]},
     },
@@ -200,8 +200,10 @@ def _agent_loop(client, clinician, msgs, max_steps, coordinator=False, depth=0):
                               "agent": True, "sub_steps": len(sub)})
                 steps.extend({**st, "via": spec.get("name", "")} for st in sub)
             else:
-                steps.append({"tool": TOOL_LABELS.get(c.name, c.name),
-                              "query": next(iter((c.input or {}).values()), ""), "found": found})
+                q = next(iter((c.input or {}).values()), "")
+                if found and out.startswith("(No result for the original query; results below are for the simpler query: "):
+                    q = out.split("simpler query: ", 1)[1].split(")\n", 1)[0] + " (simplified)"
+                steps.append({"tool": TOOL_LABELS.get(c.name, c.name), "query": q, "found": found})
             results.append({"type": "tool_result", "tool_use_id": c.id,
                             "content": out[:8000] if found else "No result found."})
         msgs.append({"role": "user", "content": results})

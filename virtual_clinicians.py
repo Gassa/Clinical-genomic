@@ -445,16 +445,62 @@ def fetch_gnomad_afr_context(genes: list) -> str:
     return ""
 
 
+_PUBMED_STOP = {
+    "a", "an", "the", "of", "in", "on", "for", "and", "or", "with", "without", "to", "from", "by", "at",
+    "after", "before", "during", "versus", "vs", "via", "into", "about", "patient", "patients", "case",
+    "cases", "study", "studies", "management", "treatment", "therapy", "approach", "role", "use", "using",
+    "how", "what", "when", "which", "should", "we", "best", "new", "recent", "review", "clinical",
+    "de", "du", "des", "la", "le", "les", "et", "chez", "pour", "avec",
+}
+
+
+def _pubmed_search_ids(term: str, retmax: int):
+    r = requests.get(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+        params={"db": "pubmed", "term": term, "retmax": retmax, "retmode": "json", "sort": "relevance"},
+        timeout=8,
+    )
+    return r.json().get("esearchresult", {}).get("idlist", [])
+
+
+def _pubmed_fallback_queries(query: str):
+    """Simpler versions of a query that found nothing: drop filler words, then keep fewer key terms."""
+    q = query.strip()
+    if any(tok in q for tok in ("[", "]", '"', " AND ", " OR ", " NOT ")):
+        return []  # the agent wrote an advanced query: do not rewrite it
+    words = [w.strip(",.;:()") for w in q.split()]
+    key = [w for w in words if w and w.lower() not in _PUBMED_STOP]
+    out = []
+    if key and len(key) < len(words):
+        out.append(" ".join(key))
+    for n in (4, 3):
+        if len(key) > n:
+            out.append(" ".join(key[:n]))
+    if len(key) >= 3:
+        # the two main terms, plus any one of the next ones
+        out.append(f"{key[0]} AND {key[1]} AND ({' OR '.join(key[2:6])})")
+    if len(key) > 2:
+        out.append(" ".join(key[:2]))
+    seen, res = {q.lower()}, []
+    for x in out:
+        if x.lower() not in seen:
+            seen.add(x.lower())
+            res.append(x)
+    return res
+
+
 def fetch_pubmed_context(query: str, max_results: int = 5) -> str:
-    """Récupère les articles PubMed les plus récents pour enrichir le contexte."""
+    """Récupère les articles PubMed les plus pertinents. Si la requête ne trouve rien,
+    réessaie automatiquement avec des versions simplifiées."""
     try:
-        r = requests.get(
-            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
-            params={"db": "pubmed", "term": query, "retmax": max_results,
-                    "retmode": "json", "sort": "pub_date"},
-            timeout=8
-        )
-        ids = r.json().get("esearchresult", {}).get("idlist", [])
+        used = query
+        ids = _pubmed_search_ids(query, max_results)
+        if not ids:
+            for alt in _pubmed_fallback_queries(query):
+                ids = _pubmed_search_ids(alt, max_results)
+                if ids:
+                    used = alt
+                    break
         if not ids:
             return ""
 
@@ -476,7 +522,10 @@ def fetch_pubmed_context(query: str, max_results: int = 5) -> str:
             if title:
                 articles.append(f"[PMID {pmid} · {year}] {title}\n{abstract}")
 
-        return "\n\n".join(articles) if articles else ""
+        if not articles:
+            return ""
+        header = "" if used == query else f"(No result for the original query; results below are for the simpler query: {used})\n\n"
+        return header + "\n\n".join(articles)
     except Exception:
         return ""
 
