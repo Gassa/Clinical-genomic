@@ -1145,7 +1145,7 @@
   var origText = new WeakMap();
   var busy = false;
 
-  function lang() { try { return localStorage.getItem('sgs_lang') || 'en'; } catch (e) { return 'en'; } }
+  function lang() { return 'en'; } // English only; browser translation handles other languages
 
   function tr(s) {
     var k = s.replace(/\s+/g, ' ').trim();
@@ -1321,8 +1321,9 @@
   }
 
   window.sgsSetLang = function (l) {
-    try { localStorage.setItem('sgs_lang', l); } catch (e) {}
-    setCookie(l);
+    l = 'en';
+    try { localStorage.setItem('sgs_lang', 'en'); } catch (e) {}
+    setCookie('en');
     if (typeof window.__sgsOrigSetLang === 'function') window.__sgsOrigSetLang(l);
     applyAll();
   };
@@ -1336,7 +1337,6 @@
       window.__sgsOrigSetLang = window.setLang;
       window.setLang = function (l) { window.sgsSetLang(l); };
     }
-    makeToggle();
     applyAll();
     new MutationObserver(function (muts) {
       if (busy) return;

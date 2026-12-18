@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dépistage hépatite B — SenGenoScope</title>
+<title>Hepatitis B screening — SenGenoScope</title>
 <style>
   :root {
     --teal: #0F766E;
@@ -174,49 +174,49 @@
 <body>
 <div class="container">
   <div class="header">
-    <h1>🩺 Dépistage clinique — Hépatite B</h1>
-    <p>Outil d'orientation et de stratification du risque · Contexte sénégalais</p>
+    <h1>🩺 Clinical screening — Hepatitis B</h1>
+    <p>Risk orientation and stratification tool · Senegalese context</p>
   </div>
 
   <div class="card">
 
     <!-- ÉTAPE 0 : CHOIX DU PROFIL -->
     <div id="step-profile" class="step active">
-      <h2>Qui êtes-vous ?</h2>
-      <p>Cet outil adapte ses recommandations selon votre profil. Sélectionnez celui qui vous correspond.</p>
+      <h2>Who are you?</h2>
+      <p>This tool adapts its recommendations to your profile. Select the one that fits you.</p>
       <div class="profile-choice">
         <div class="profile-card" onclick="selectProfile('medecin')">
           <div class="icon">👨‍⚕️</div>
-          <h3>Médecin</h3>
-          <p>Généraliste ou spécialiste, recommandations cliniques détaillées</p>
+          <h3>Physician</h3>
+          <p>GP or specialist, detailed clinical recommendations</p>
         </div>
         <div class="profile-card" onclick="selectProfile('asc')">
           <div class="icon">🤝</div>
-          <h3>Agent de santé communautaire</h3>
-          <p>Messages d'orientation simplifiés</p>
+          <h3>Community health worker</h3>
+          <p>Simplified guidance messages</p>
         </div>
         <div class="profile-card" onclick="selectProfile('patient')">
           <div class="icon">🙋</div>
-          <h3>Patient / Grand public</h3>
-          <p>Auto-évaluation, langage accessible</p>
+          <h3>Patient / General public</h3>
+          <p>Self-assessment, plain language</p>
         </div>
       </div>
     </div>
 
     <!-- ÉTAPE 1 : DISCLAIMER + CONSENTEMENT -->
     <div id="step-consent" class="step">
-      <h2>Information importante</h2>
+      <h2>Important information</h2>
       <div class="disclaimer">
-        <strong>⚠️ Cet outil ne pose AUCUN diagnostic médical.</strong><br>
-        Il propose une stratification du risque basée sur des facteurs publiés. Toute personne identifiée à risque, ou inquiète de ses symptômes, doit consulter un médecin pour une évaluation clinique complète et un test sérologique. Aucune décision thérapeutique ne doit reposer sur ses seuls résultats.
+        <strong>⚠️ This tool does NOT make any medical diagnosis.</strong><br>
+        It offers a risk stratification based on published factors. Anyone identified as at risk, or worried about their symptoms, should see a doctor for a full clinical assessment and a serological test. No treatment decision should rely on its results alone.
       </div>
       <div class="info-box">
-        <strong>Confidentialité :</strong> aucune donnée nominative ne vous sera demandée. Aucune information n'est stockée sur un serveur. Tout reste dans votre navigateur.
+        <strong>Privacy:</strong> no identifying data will be requested. No information is stored on a server. Everything stays in your browser.
       </div>
-      <p>En continuant, vous reconnaissez avoir compris ces limitations.</p>
+      <p>By continuing, you acknowledge that you understand these limitations.</p>
       <div class="actions">
-        <button class="btn btn-secondary" onclick="showStep('step-profile')">← Retour</button>
-        <button class="btn btn-primary" onclick="showStep('step-questions'); initProgress();">J'ai compris, continuer →</button>
+        <button class="btn btn-secondary" onclick="showStep('step-profile')">← Back</button>
+        <button class="btn btn-primary" onclick="showStep('step-questions'); initProgress();">I understand, continue →</button>
       </div>
     </div>
 
@@ -229,8 +229,8 @@
       </p>
       <div id="questions-container"></div>
       <div class="actions">
-        <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">← Précédent</button>
-        <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Suivant →</button>
+        <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">← Previous</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Next →</button>
       </div>
     </div>
 
@@ -238,13 +238,13 @@
     <div id="step-result" class="step">
       <div id="result-content"></div>
       <div class="actions">
-        <button class="btn btn-secondary" onclick="restart()">↻ Nouveau questionnaire</button>
-        <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer / PDF</button>
+        <button class="btn btn-secondary" onclick="restart()">↻ New questionnaire</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / PDF</button>
       </div>
       <div class="footer-disclaimer">
-        <strong>Rappel important :</strong> Ce résultat est une orientation, pas un diagnostic. Présentez-le à votre médecin pour évaluation complète. SenGenoScope et son équipe déclinent toute responsabilité quant à l'usage qui pourrait être fait des résultats produits.
+        <strong>Important reminder:</strong> This result is guidance, not a diagnosis. Show it to your doctor for a full assessment. SenGenoScope and its team accept no liability for any use made of the results.
         <div class="scientific-ref">
-          Contenu clinique basé sur CDC Recommendations 2023 (MMWR 72:1-25), OMS Guidelines 2024, AASLD 2018, EASL 2017.
+          Clinical content based on CDC Recommendations 2023 (MMWR 72:1-25), WHO Guidelines 2024, AASLD 2018, EASL 2017.
         </div>
       </div>
     </div>

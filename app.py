@@ -111,8 +111,7 @@ def _sgs_ui_lang():
     try:
         from flask import request, has_request_context
         if has_request_context():
-            v = (request.headers.get("X-SGS-Lang") or request.cookies.get("sgs_lang") or "en").lower()[:2]
-            return v if v in ("en", "fr") else "en"
+            return "en"  # English only
     except Exception:
         pass
     return None

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SenGenoScope — Dossier patient</title>
+<title>SenGenoScope — Patient record</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;min-height:100vh}
@@ -37,25 +37,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <body>
 <div class="topbar">
   <div style="display:flex;align-items:center">
-    <a href="/dashboard/patients" class="back-btn">← Dossiers</a>
+    <a href="/dashboard/patients" class="back-btn">← Records</a>
     <div class="logo">Sen<span>Geno</span>Scope</div>
   </div>
-  <a href="/app" style="font-size:13px;color:#0d9488;text-decoration:none">🚀 Lancer une analyse</a>
+  <a href="/app" style="font-size:13px;color:#0d9488;text-decoration:none">🚀 Start an analysis</a>
 </div>
 
 <div class="container">
   <!-- Fiche patient -->
   <div>
     <div class="card" id="patient-card">
-      <div style="text-align:center;padding:20px;color:#94a3b8">Chargement...</div>
+      <div style="text-align:center;padding:20px;color:#94a3b8">Loading...</div>
     </div>
   </div>
 
   <!-- Analyses -->
   <div>
     <div class="card">
-      <div class="section-title" id="analyses-title">Analyses genomiques</div>
-      <div id="analyses-container"><div class="empty-analyses">Chargement...</div></div>
+      <div class="section-title" id="analyses-title">Genomic analyses</div>
+      <div id="analyses-container"><div class="empty-analyses">Loading...</div></div>
     </div>
   </div>
 </div>
