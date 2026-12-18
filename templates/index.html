@@ -68,8 +68,6 @@ body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px
 .lr{display:flex;gap:4px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.05);}
 .lb{flex:1;padding:4px;border-radius:5px;border:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(255,255,255,.4);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:var(--sans);}
 .lb.active{background:#22d3ee;color:#061526;border-color:#22d3ee;}
-.cowork-btn{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:8px 10px;border-radius:7px;background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(139,92,246,.2));border:1px solid rgba(139,92,246,.4);color:#c4b5fd;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;text-decoration:none;font-family:var(--sans);width:calc(100% - 16px);}
-.cowork-btn:hover{background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(139,92,246,.35));color:#ede9fe;border-color:rgba(139,92,246,.7);}
 .sf3{padding:4px 14px 12px;font-size:9px;color:rgba(255,255,255,.17);line-height:1.8;}
 .sf3-name{font-size:10px;color:rgba(255,255,255,.5);font-weight:700;display:block;letter-spacing:.03em;}
 
@@ -607,12 +605,7 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
     <button class="ni" onclick="showSec('litimport',this)"><span class="ni-i">📥</span><span data-fr="Importer littérature" data-en="Import Literature">Import Literature</span></button>
   </nav>
   
-  <a class="cowork-btn" href="https://claude.ai" target="_blank" rel="noopener">
-    <span style="font-size:16px">🤖</span>
-    <span>Claude Cowork</span>
-    <span style="margin-left:auto;font-size:11px;opacity:.6">↗</span>
-  </a>
-  <div class="sf3">SenGenoScope v1.0 · 2026<br>Confidential clinical use</div>
+  <div class="sf3">SenGenoScope · 2026</div>
 </aside>
 
 
@@ -633,23 +626,12 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
     </button>
 
     <div class="tr2">
-      <span class="bg2 bc" data-fr="⚕ Usage Clinique" data-en="⚕ Clinical Use">⚕ Clinical Use</span>
-      <span class="bg2 bp2">✅ v1.0</span>
-      <span class="bg2 bv" data-fr="🧪 21 modules" data-en="🧪 21 modules">🧪 21 modules</span>
       <button class="btn bpu2 bsm" id="pdfBtn" onclick="expPDF()" style="display:none" data-fr="📄 PDF" data-en="📄 PDF">📄 PDF</button>
       <button class="btn bt2 bsm" id="csvBtn" onclick="expCSV()" style="display:none" data-fr="📊 CSV" data-en="📊 CSV">📊 CSV</button>
       <button class="btn bsm" id="xlsxBtn" onclick="expXLSX()" style="display:none;background:rgba(22,163,74,.15);color:#16a34a;border:1px solid rgba(22,163,74,.3)" data-fr="📗 Excel" data-en="📗 Excel">📗 Excel</button>
       <button id="histBtn" onclick="toggleHistorique()" title="Recent analysis history"
         style="padding:4px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:13px;cursor:pointer;position:relative">
         📋
-      </button>
-      <button onclick="openClinVarAlerts()" title="ClinVar reclassification alerts"
-        style="padding:4px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:13px;cursor:pointer">
-        ⚠️
-      </button>
-      <button id="notifBtn" onclick="toggleNotifications()" title="Notifications"
-        style="padding:4px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:13px;cursor:pointer;position:relative">
-        🔔<span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:white;border-radius:50%;width:14px;height:14px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700">0</span>
       </button>
       <button id="themeToggleBtn" onclick="toggleTheme()"
         style="padding:4px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:13px;cursor:pointer"
@@ -658,10 +640,7 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
         <div id="userAvatar" style="width:26px;height:26px;border-radius:50%;background:#0d9488;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0">?</div>
         <span id="userName" onclick="openProfile()" style="font-size:12px;font-weight:600;color:var(--tx);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="Edit my profile">...</span>
       </div>
-      <div id="userInstitutionBadge" style="display:none;align-items:center;padding:5px 12px;border-radius:20px;background:rgba(8,145,178,.1);border:1px solid rgba(8,145,178,.25);margin-right:8px">
-        <span style="font-size:10px;color:#0891b2;margin-right:4px">🏥</span>
-        <span id="userInstitution" style="font-size:11px;color:#0891b2;font-weight:500;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-      </div><a href="/dashboard/patients" style="padding:6px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);font-size:12px;font-weight:500;color:var(--tx);text-decoration:none;margin-right:6px">🗂️ Records</a><button class="btn bsm" id="apiKeyBtn" onclick="openApiSettings()" style="background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.3);font-size:11px" title="Configure your Claude API key">⚙️ <span data-fr="Clé API" data-en="API Key">API Key</span></button>
+<a href="/dashboard/patients" style="padding:6px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);font-size:12px;font-weight:500;color:var(--tx);text-decoration:none;margin-right:6px">🗂️ Records</a><button class="btn bsm" id="apiKeyBtn" onclick="openApiSettings()" style="background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.3);font-size:11px" title="Configure your Claude API key">⚙️ <span data-fr="Clé API" data-en="API Key">API Key</span></button>
       <a href="/logout" style="padding:5px 12px;border-radius:20px;border:1px solid rgba(220,38,38,.3);background:rgba(220,38,38,.08);font-size:11px;font-weight:500;color:#dc2626;text-decoration:none;display:flex;align-items:center;gap:4px" title="Sign out">⏻ <span data-fr="Déconnexion" data-en="Logout">Logout</span></a>
       
     </div>
@@ -5514,11 +5493,6 @@ document.addEventListener('DOMContentLoaded', function(){
       const initiale = d.name.trim()[0].toUpperCase();
       document.getElementById('userAvatar').textContent = initiale;
       document.title = 'SenGenoScope — ' + d.name;
-      const instText = d.institution && d.institution.trim() ? d.institution : (d.role || '');
-      if(instText) {
-        document.getElementById('userInstitution').textContent = instText;
-        document.getElementById('userInstitutionBadge').style.display = 'flex';
-      }
     }
   }).catch(()=>{});
 });
@@ -5983,7 +5957,7 @@ NOTES CLINIQUES
 ${notes || '(aucune note)'}
 
 ─────────────────────────────────────
-Document généré par SenGenoScope v1.0
+Document généré par SenGenoScope
 Usage clinique — Confidentiel
 `;
 
@@ -6014,7 +5988,7 @@ function openProfile() {
     if(!d.name && !d.institution) {
       // Pré-remplir depuis le badge si la DB ne répond pas
       d.name = document.getElementById('userName').textContent || '';
-      d.institution = document.getElementById('userInstitution').textContent || '';
+      d.institution = '';
     }
     const profileModal = document.createElement('div');
     profileModal.id = 'profileModal';
@@ -6058,12 +6032,6 @@ async function saveProfile() {
     if (!r.success) throw new Error(r.error);
     document.getElementById('userName').textContent = name;
     document.getElementById('profileModal').remove();
-    if (institution) {
-      document.getElementById('userInstitution').textContent = institution;
-      document.getElementById('userInstitutionBadge').style.display = 'flex';
-    } else {
-      document.getElementById('userInstitutionBadge').style.display = 'none';
-    }
     const initiale = name.trim()[0].toUpperCase();
     document.getElementById('userAvatar').textContent = initiale;
   } catch(e) { alert('Erreur: ' + e.message); }
@@ -6191,16 +6159,6 @@ function updateNotifBadge() {
 // Initialiser le badge au chargement
 document.addEventListener('DOMContentLoaded', () => {
   updateNotifBadge();
-  // Notification de bienvenue si première connexion du jour
-  const today = new Date().toDateString();
-  if (localStorage.getItem('sgs_last_visit') !== today) {
-    localStorage.setItem('sgs_last_visit', today);
-    setTimeout(() => addNotification(
-      'Bienvenue sur SenGenoScope', 
-      'Plateforme d\'oncogénomique clinique — Bonne journée !',
-      '🧬'
-    ), 2000);
-  }
 });
 </script>
 
@@ -6404,15 +6362,6 @@ function removeWatchedGene(gene) {
   setTimeout(openClinVarAlerts, 100);
 }
 
-// Simuler une alerte de test au premier lancement
-document.addEventListener('DOMContentLoaded', () => {
-  const watched = JSON.parse(localStorage.getItem('sgs_watched_genes') || '[]');
-  if (watched.length > 0 && Math.random() < 0.1) {
-    // 10% de chance de simuler une alerte
-    const gene = watched[Math.floor(Math.random() * watched.length)];
-    setTimeout(() => addClinVarAlerts(gene, 'c.5266dupC', 'VUS', 'Pathogène'), 5000);
-  }
-});
 </script>
 
 <script>
