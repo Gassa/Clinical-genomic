@@ -527,6 +527,7 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
     <button class="ni" onclick="showSec('prs',this)"><span class="ni-i">📊</span><span data-fr="Score polygénique (PRS)" data-en="Polygenic Score (PRS)">Score polygénique (PRS)</span></button>
     <button class="ni" onclick="showSec('founder',this)"><span class="ni-i">🌍</span><span data-fr="Mutations fondatrices" data-en="Founder Mutations">Mutations fondatrices</span></button>
     <button class="ni" onclick="showSec('penetrance',this)"><span class="ni-i">📈</span><span data-fr="Pénétrance &amp; risques" data-en="Penetrance &amp; Risks">Pénétrance & risques</span></button>
+    <button class="ni" onclick="showSec('carrier_risk',this)"><span class="ni-i">🧮</span><span>Carrier Cancer Risk</span></button>
     <div class="ns" data-fr="Outils génomiques" data-en="Genomic Tools">Outils génomiques</div>
     <button class="ni" onclick="showSec('tools',this)"><span class="ni-i">🧪</span><span data-fr="Séquence ADN / VEP" data-en="DNA Sequence / VEP">Séquence ADN / VEP</span></button>
     <button class="ni" onclick="showSec('ngs',this)"><span class="ni-i">🗂️</span><span data-fr="Interpréteur NGS" data-en="NGS Interpreter">Interpréteur NGS</span></button>
@@ -546,7 +547,7 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
     <button class="ni" onclick="showSec('esmo_decision',this)"><span class="ni-i">🌲</span><span data-fr="Arbre ESMO" data-en="ESMO Decision Tree">Arbre ESMO</span></button>
     <button class="ni" onclick="showSec('clinicians',this)"><span class="ni-i">🩺</span><span data-fr="Cliniciens Virtuels" data-en="Virtual Clinicians">Cliniciens Virtuels</span></button>
     <button class="ni" onclick="showSec('morpho',this)"><span class="ni-i">🔬</span><span data-fr="Morpho-Génétique IA" data-en="Morpho-Genetic AI">Morpho-Génétique IA</span></button>
-    <button class="ni" onclick="showSec('cancer_predict',this)"><span class="ni-i">🎯</span><span data-fr="Prédiction Cancer" data-en="Cancer Prediction">Prédiction Cancer</span></button>
+    <button class="ni" onclick="showSec('cancer_predict',this)"><span class="ni-i">🎯</span><span data-fr="Prédiction Cancer (IA exploratoire)" data-en="Cancer Prediction (exploratory AI)">Prédiction Cancer</span></button>
     <button class="ni" onclick="showSec('radio_ai',this)"><span class="ni-i">☢️</span><span data-fr="Analyse Imagerie IA" data-en="AI Imaging">Analyse Imagerie IA</span></button>
     <button class="ni" onclick="showSec('rare',this)"><span class="ni-i">🧩</span><span data-fr="Tumeurs rares" data-en="Rare Tumors">Tumeurs rares</span></button>
     <button class="ni" onclick="showSec('bookmarks',this)"><span class="ni-i">🔖</span><span data-fr="Favoris" data-en="Bookmarks">Favoris</span></button>
@@ -886,6 +887,12 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
       </div>
       <div id="prsResult"></div>
     </div></div>
+  </div>
+
+  <!-- CARRIER CANCER RISK (evidence-based) -->
+  <div id="sec-carrier_risk" style="display:none">
+    <div class="card"><div class="ch"><span class="ct2">🧮 Carrier Cancer Risk — published estimates for pathogenic variant carriers</span></div>
+    <div style="padding:14px" id="carrierRiskContent"><div class="empty">Loading…</div></div></div>
   </div>
 
   <!-- FOUNDER -->
@@ -1772,6 +1779,10 @@ CNV_data: PTEN del, RB1 del, CDKN2A del, ERBB2 amp..." style="width:100%;padding
   <div class="card">
     <div class="ch"><span class="ct2">🎯 Prédiction de Survenue des Cancers — Modèle IA Multi-facteurs</span></div>
     <div style="padding:14px">
+      <div style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:10px 13px;border-radius:7px;margin-bottom:12px;font-size:12.5px;line-height:1.55">
+        <b>⚠️ Exploratory AI output.</b> The figures in this module are written by a language model. They are not calculated from the cohorts listed below and have not been validated. Do not use them for clinical decisions.
+        For carriers of a pathogenic variant, use <a href="#" onclick="showSec('carrier_risk',document.querySelector('[onclick*=carrier_risk]'));return false" style="color:#92400e;font-weight:700">Carrier Cancer Risk</a>, which shows published estimates with their sources.
+      </div>
       <div style="font-size:13px;color:var(--mu);background:var(--s2);padding:10px 13px;border-radius:7px;margin-bottom:14px;line-height:1.6">
         Modèle prédictif intégrant facteurs génétiques, cliniques, environnementaux et démographiques pour estimer le risque de survenue de cancer à 5, 10 et 20 ans. Basé sur les cohortes PLCO, NLST, UK Biobank, H3Africa et AWI-Gen.
         <br><span style="color:#dc2626;font-weight:500">⚕️ Outil d'aide à la décision — ne remplace pas l'évaluation clinique spécialisée.</span>
@@ -4138,7 +4149,7 @@ function clinStopSpeaking() {
 }
 
 function showSec(name,btn){
-  const SECS=['search','prs','founder','penetrance','tools','ngs','acmg','risk','glcomp','manchester','compvar','pedigree','trajectory','bookmarks','dashboard','about','litimport','ai_chat','ai_upload','ai_pharma','clinicians','morpho','rare','tmb_msi','drug_interactions','esmo_decision','cancer_predict','radio_ai','voice_consult'];
+  const SECS=['search','prs','carrier_risk','founder','penetrance','tools','ngs','acmg','risk','glcomp','manchester','compvar','pedigree','trajectory','bookmarks','dashboard','about','litimport','ai_chat','ai_upload','ai_pharma','clinicians','morpho','rare','tmb_msi','drug_interactions','esmo_decision','cancer_predict','radio_ai','voice_consult'];
   // Charger modules dynamiques
 if(name==='dashboard') {
     var _dbTries=0;
@@ -4169,6 +4180,7 @@ if(name==='dashboard') {
   if(name==='risk' && typeof initRisk==='function') initRisk();
   if(name==='dashboard' && typeof loadDashboard==='function') loadDashboard();
   if(name==='founder' && typeof loadFounder==='function') loadFounder();
+  if(name==='carrier_risk' && typeof initCarrierRisk==='function') initCarrierRisk();
   if(name==='acmg' && typeof initACMG==='function') initACMG();
   if(name==='rare' && typeof initRareTumors==='function') initRareTumors();
 }
@@ -6605,6 +6617,7 @@ async function openSharedWithMe() {
   }
 })();
 </script>
+<script src="/static/carrier_risk.js"></script>
 <script src="/static/i18n.js"></script>
 </body>
 </html>
