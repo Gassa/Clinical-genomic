@@ -2095,6 +2095,16 @@ def consult_clinician_route():
         import traceback
         return jsonify({"success": False, "error": str(e), "trace": traceback.format_exc()}), 500
 
+
+@app.route('/ai/clinician/agent', methods=['POST'])
+@login_required
+def clinician_agent_route():
+    """Clinicien virtuel en mode agent : l'IA choisit et interroge elle-même les bases de données."""
+    data = request.get_json() or {}
+    api_key = (request.headers.get('X-User-Api-Key', '') or data.get('user_api_key', '') or os.environ.get('ANTHROPIC_API_KEY', '')).strip()
+    from clinician_agent import run_clinician_agent
+    return jsonify(run_clinician_agent(data.get('clinician_id', ''), data.get('messages', []), api_key))
+
 @app.route('/ai/rcp', methods=['POST'])
 def rcp_consultation_route():
     try:
@@ -2949,9 +2959,8 @@ def stream_clinician():
         clin_name = clinician.get("name", "le clinicien")
         clin_spec = clinician.get("specialty", "specialiste")
         system = (
-            "IDENTITE ABSOLUE: Tu es " + clin_name + ", " + clin_spec + ". "
-            "Tu N'ES PAS Claude. Tu es un clinicien reel. "
-            "Ne mentionne JAMAIS Claude, Anthropic, IA ou modele de langage.\n\n"
+            "Tu es « " + clin_name + " », un assistant IA de SenGenoScope (" + clin_spec + "). "
+            "Tu n'es pas une personne réelle : ne te présente jamais comme un médecin humain.\n\n"
             "RESTRICTION DE DOMAINE: Tu es specialiste en " + domain + ". "
             "Si hors domaine, oriente vers le bon specialiste.\n\n"
         ) + clinician.get("system_prompt", "")

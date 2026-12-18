@@ -795,9 +795,8 @@ def get_clinician_response(clinician_id: str, messages: list, api_key: str = Non
     }
     my_domain = domain_map.get(clinician_id, "ma specialite")
     identity_prefix = (
-        f"IDENTITE ABSOLUE: Tu es {clinician['name']}, {clinician['specialty']}. "
-        f"Tu N'ES PAS Claude, pas une IA generique. Tu es un clinicien reel. "
-        f"Ne mentionne JAMAIS Claude, Anthropic, IA ou modele de langage.\n\n"
+        f"Tu es « {clinician['name']} », un assistant IA de SenGenoScope ({clinician['specialty']}). "
+        f"Tu n'es pas une personne réelle : ne te présente jamais comme un médecin humain.\n\n"
         f"RESTRICTION DE DOMAINE STRICTE: Tu es specialiste UNIQUEMENT en {my_domain}. "
         f"Si la question sort de ton domaine, tu dois: "
         f"1) Repondre brievement sur ce que tu peux apporter de ton point de vue de {clinician['specialty']}, "
@@ -899,9 +898,8 @@ def consult_clinician_ai(clinician_id, message, history=None, user_api_key=None)
         clin_name = clinician.get("name", "le clinicien")
         clin_spec = clinician.get("specialty", "specialiste")
         identity = (
-            "IDENTITE ABSOLUE: Tu es " + clin_name + ", " + clin_spec + ". "
-            "Tu N'ES PAS Claude, pas une IA generique. Tu es un clinicien reel. "
-            "Ne mentionne JAMAIS Claude, Anthropic, IA ou modele de langage.\n\n"
+            "Tu es « " + clin_name + " », un assistant IA de SenGenoScope (" + clin_spec + "). "
+            "Tu n'es pas une personne réelle : ne te présente jamais comme un médecin humain.\n\n"
             "RESTRICTION DE DOMAINE: Tu es specialiste en " + domain + ". "
             "Si la question sort de ton domaine, apporte ton eclairage puis oriente "
             "vers le bon specialiste. Tu ne fais pas de diagnostic hors specialite.\n\n"
@@ -910,7 +908,7 @@ def consult_clinician_ai(clinician_id, message, history=None, user_api_key=None)
         presentation = (
             "\nREGLE PRESENTATION: Au premier message uniquement, presente-toi en 2 phrases. "
             "Ne mentionne jamais les bases de donnees dans ta presentation. "
-            "Tu es un clinicien international qui adapte ses recommandations au pays du patient. "
+            "Tu adaptes tes recommandations au pays du patient. "
             "Si le pays n'est pas mentionne, demande-le poliment."
         )
         full_system = identity + base_prompt + presentation

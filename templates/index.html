@@ -3677,27 +3677,23 @@ Format: analyse clinique → recommandations → références.`;
   el.appendChild(respDiv);
   el.scrollTop = el.scrollHeight;
 
+  bubble.innerHTML = '<span style="color:var(--mu)">🔎 Consultation des bases de données…</span>';
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch('/ai/clinician/agent', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-5',
-        max_tokens: 1500,
-        system: systemPrompt,
-        messages: clinicianHistory
-      })
+      headers: { 'Content-Type': 'application/json', 'X-User-Api-Key': apiKey },
+      body: JSON.stringify({ clinician_id: activeClinician.id, messages: clinicianHistory })
     });
-
     const data = await response.json();
-    const reply = data.content?.[0]?.text || 'Erreur de réponse.';
-    
-    bubble.innerHTML = typeof marked !== 'undefined' ? marked.parse(reply) : reply.replace(/\n/g,'<br>');
+    if (!data.success) throw new Error(data.error || 'Erreur de réponse.');
+    const reply = data.response || 'Erreur de réponse.';
+    const steps = data.steps || [];
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const trace = steps.length
+      ? '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu);line-height:1.7">🔎 <b>Bases consultées par l\'agent :</b> ' +
+        steps.map(st => (st.found ? '✅ ' : '∅ ') + esc(st.tool) + (st.query ? ' « ' + esc(String(st.query).slice(0, 60)) + ' »' : '')).join(' · ') + '</div>'
+      : '<div style="margin-top:10px;font-size:11px;color:var(--mu)">Réponse sans consultation de base de données.</div>';
+    bubble.innerHTML = (typeof marked !== 'undefined' ? marked.parse(reply) : reply.replace(/\n/g,'<br>')) + trace;
     clinicianHistory.push({ role: 'assistant', content: reply });
     el.scrollTop = el.scrollHeight;
     
@@ -3707,6 +3703,7 @@ Format: analyse clinique → recommandations → références.`;
     }
 
   } catch(e) {
+    if (clinicianHistory.length && clinicianHistory[clinicianHistory.length-1].role === 'user') clinicianHistory.pop();
     bubble.innerHTML = '<span style="color:#dc2626">Erreur: ' + e.message + '</span>';
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '📤 Envoyer au clinicien'; }
@@ -6616,5 +6613,6 @@ async function openSharedWithMe() {
 </script>
 <script src="/static/carrier_risk.js"></script>
 <script src="/static/i18n.js"></script>
+<script src="/static/pwtoggle.js"></script>
 </body>
 </html>
