@@ -4,8 +4,9 @@ Cliniciens virtuels qui consultent les bases de données en temps réel :
 PubMed · ClinVar · gnomAD · OMIM · DGIdb · ClinicalTrials.gov · Guidelines NCCN/ESMO
 """
 
-import os, re, requests
+import os, re, requests, logging
 from typing import Optional
+import sgs_ncbi; sgs_ncbi.install()
 from sgs_models import MODEL_FAST, install_model_fallback
 install_model_fallback()
 
@@ -460,7 +461,10 @@ def _pubmed_search_ids(term: str, retmax: int):
         params={"db": "pubmed", "term": term, "retmax": retmax, "retmode": "json", "sort": "relevance"},
         timeout=8,
     )
-    return r.json().get("esearchresult", {}).get("idlist", [])
+    data = r.json()
+    if data.get("error") or "esearchresult" not in data:
+        raise RuntimeError(f"PubMed error: {data.get('error', 'no result block')}")
+    return data["esearchresult"].get("idlist", [])
 
 
 def _pubmed_fallback_queries(query: str):
@@ -496,7 +500,7 @@ def fetch_pubmed_context(query: str, max_results: int = 5) -> str:
         used = query
         ids = _pubmed_search_ids(query, max_results)
         if not ids:
-            for alt in _pubmed_fallback_queries(query):
+            for alt in _pubmed_fallback_queries(query)[:3]:
                 ids = _pubmed_search_ids(alt, max_results)
                 if ids:
                     used = alt
@@ -526,7 +530,8 @@ def fetch_pubmed_context(query: str, max_results: int = 5) -> str:
             return ""
         header = "" if used == query else f"(No result for the original query; results below are for the simpler query: {used})\n\n"
         return header + "\n\n".join(articles)
-    except Exception:
+    except Exception as e:
+        logging.warning(f"[pubmed] search failed: {e}")
         return ""
 
 

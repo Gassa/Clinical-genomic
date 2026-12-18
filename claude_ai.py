@@ -6,6 +6,7 @@ Dr. Moustapha Gassama — Oncogénéticien médical | Public Health Data Scienti
 
 import os, json, re, requests
 from typing import Optional
+import sgs_ncbi; sgs_ncbi.install()
 from sgs_models import MODEL_FAST, install_model_fallback
 install_model_fallback()
 

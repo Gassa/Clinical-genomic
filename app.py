@@ -107,6 +107,7 @@ def is_medical_query(query: str) -> tuple:
 
 
 # ── Langue des réponses de l'IA : suit le choix EN/FR de l'interface (cookie sgs_lang) ──
+import sgs_ncbi; sgs_ncbi.install()
 from sgs_models import MODEL_MAIN, MODEL_FAST, MODEL_TOP, install_model_fallback
 install_model_fallback()
 
