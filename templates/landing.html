@@ -250,11 +250,11 @@ footer strong{color:#fff}
 
 <script>
 // ── LANGUAGE SYSTEM ─────────────────────────────────────────────
-var _lang = localStorage.getItem('sgs_landing_lang') || null;
+var _lang = localStorage.getItem('sgs_landing_lang') || localStorage.getItem('sgs_lang') || null;
 
 function applyLang(l) {
   _lang = l;
-  localStorage.setItem('sgs_landing_lang', l);
+  localStorage.setItem('sgs_landing_lang', l); localStorage.setItem('sgs_lang', l);
   document.getElementById('landing-root').lang = l;
   // Traduire tous les éléments avec data-en/data-fr
   document.querySelectorAll('[data-en]').forEach(function(el) {
