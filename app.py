@@ -105,6 +105,41 @@ def is_medical_query(query: str) -> tuple:
         return True, "Possible acronyme médical"
     return False, f"Requête '{query[:50]}' ne semble pas liée à l'oncogénomique clinique"
 
+
+# ── Langue des réponses de l'IA : suit le choix EN/FR de l'interface (cookie sgs_lang) ──
+def _sgs_ui_lang():
+    try:
+        from flask import request, has_request_context
+        if has_request_context():
+            v = (request.headers.get("X-SGS-Lang") or request.cookies.get("sgs_lang") or "en").lower()[:2]
+            return v if v in ("en", "fr") else "en"
+    except Exception:
+        pass
+    return None
+
+_SGS_LANG_NOTE = {
+    "en": "IMPORTANT: Write your entire answer in English, whatever the language of these instructions or of the input. Keep any requested structure, JSON keys and codes exactly as specified.",
+    "fr": "IMPORTANT : rédige toute ta réponse en français. Conserve exactement la structure, les clés JSON et les codes demandés.",
+}
+
+try:
+    from anthropic.resources.messages import Messages as _SgsMessages
+    if not getattr(_SgsMessages.create, "_sgs_lang", False):
+        _sgs_orig_create = _SgsMessages.create
+        def _sgs_create(self, *args, **kwargs):
+            note = _SGS_LANG_NOTE.get(_sgs_ui_lang() or "")
+            if note:
+                system = kwargs.get("system")
+                if system is None or isinstance(system, str):
+                    kwargs["system"] = ((system + "\n\n") if system else "") + note
+                elif isinstance(system, list):
+                    kwargs["system"] = list(system) + [{"type": "text", "text": note}]
+            return _sgs_orig_create(self, *args, **kwargs)
+        _sgs_create._sgs_lang = True
+        _SgsMessages.create = _sgs_create
+except Exception as _e:
+    logging.warning(f"[i18n] langue IA non branchée: {_e}")
+
 app = Flask(__name__)
 if _has_csrf:
     csrf = CSRFProtect(app)

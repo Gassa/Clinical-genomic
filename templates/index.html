@@ -2607,7 +2607,7 @@ async function setSt(msg){const el=document.getElementById('statusBar');el.style
 async function clrSt(){document.getElementById('statusBar').style.display='none';}
 async function showErr(msg){const el=document.getElementById('errBar');el.style.display='block';el.textContent='⚠ '+msg;}
 async function clrErr(){document.getElementById('errBar').style.display='none';}
-async function sigB(sig){if(!sig)return`<span class="sig so">N/S</span>`;const sl=sig.toLowerCase();if(sl.includes('pathogenic')&&!sl.includes('likely'))return`<span class="sig sp2">${sig}</span>`;if(sl.includes('likely pathogenic'))return`<span class="sig slp">${sig}</span>`;if(sl.includes('benign')&&!sl.includes('likely'))return`<span class="sig sb2">${sig}</span>`;if(sl.includes('likely benign'))return`<span class="sig sb2" style="opacity:.8">${sig}</span>`;if(sl.includes('uncertain')||sl.includes('vus'))return`<span class="sig svs">${sig}</span>`;return`<span class="sig so">${sig}</span>`;}
+function sigB(sig){if(!sig)return`<span class="sig so">N/S</span>`;const sl=sig.toLowerCase();if(sl.includes('pathogenic')&&!sl.includes('likely'))return`<span class="sig sp2">${sig}</span>`;if(sl.includes('likely pathogenic'))return`<span class="sig slp">${sig}</span>`;if(sl.includes('benign')&&!sl.includes('likely'))return`<span class="sig sb2">${sig}</span>`;if(sl.includes('likely benign'))return`<span class="sig sb2" style="opacity:.8">${sig}</span>`;if(sl.includes('uncertain')||sl.includes('vus'))return`<span class="sig svs">${sig}</span>`;return`<span class="sig so">${sig}</span>`;}
 
 // ══ SEARCH ════════════════════════════════════════════════════════════════
 document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
@@ -2848,7 +2848,7 @@ async function ldDrug(gene){
 
 // ══ TRIALS ════════════════════════════════════════════════════════════════
 async function qkTrial(g){document.getElementById('trialGs').value=g;ldTrial(g);swTab('trials',document.querySelectorAll('.tab')[4]);}
-async function tsBadge(s){const sl=(s||'').toLowerCase();if(sl.includes('recruit'))return'tsr';if(sl.includes('active'))return'tsa';if(sl.includes('complet'))return'tsc';return'tso';}
+function tsBadge(s){const sl=(s||'').toLowerCase();if(sl.includes('recruit'))return'tsr';if(sl.includes('active'))return'tsa';if(sl.includes('complet'))return'tsc';return'tso';}
 async function ldTrial(gene){
   if(!gene)return;const el=document.getElementById('trialCt');el.innerHTML='<div class="empty">Chargement ClinicalTrials.gov…</div>';
   try{
@@ -4825,7 +4825,7 @@ async function compareVariants() {
       'Bénin': '#6b7280',
     };
 
-    async function scoreBar(score, maxScore=13) {
+    function scoreBar(score, maxScore=13) {
       const pct = Math.min(100, Math.round(score / maxScore * 100));
       const col = pct >= 70 ? '#dc2626' : pct >= 40 ? '#d97706' : '#16a34a';
       return `<div style="background:var(--bd);border-radius:4px;height:8px;overflow:hidden;margin-top:4px">
