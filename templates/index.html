@@ -3645,12 +3645,27 @@ async function sendClinicianMessageStreaming() {
 
   bubble.innerHTML = '<span style="color:var(--mu)">' + (activeClinician.id === 'rcp_coordinator' ? '🧑‍⚕️ The coordinator agent is consulting the specialist agents and the databases… (up to 1–2 min)' : '🔎 The agent is querying the databases…') + '</span>';
   try {
-    const response = await fetch('/ai/clinician/agent', {
+    // The server can answer with an HTML page instead of JSON when it is waking up,
+    // restarting after a deploy, timing out, or when the session has expired.
+    const callAgent = () => fetch('/ai/clinician/agent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-User-Api-Key': apiKey },
       body: JSON.stringify({ clinician_id: activeClinician.id, messages: clinicianHistory })
     });
-    const data = await response.json();
+    let data = null;
+    for (let attempt = 0; attempt < 3 && !data; attempt++) {
+      const response = await callAgent();
+      const isJson = (response.headers.get('content-type') || '').includes('application/json');
+      if (isJson) { data = await response.json(); break; }
+      if (response.redirected && /login/.test(response.url)) {
+        throw new Error('Your session has expired. Please sign in again (reload the page).');
+      }
+      if (attempt < 2) {
+        bubble.innerHTML = '<span style="color:var(--mu)">⏳ The server is starting up. Retrying automatically…</span>';
+        await new Promise(r => setTimeout(r, 8000));
+      }
+    }
+    if (!data) throw new Error('The server did not answer (it may be restarting or the request took too long). Please try again in a minute.');
     if (!data.success) throw new Error(data.error || 'No answer.');
     const reply = data.response || 'No answer.';
     const steps = data.steps || [];
