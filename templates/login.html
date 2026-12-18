@@ -62,8 +62,15 @@ input:focus,select:focus{border-color:#0d9488;box-shadow:0 0 0 3px rgba(13,148,1
     <div id="tab-register" style="display:none">
       <div class="form-row">
         <div class="form-group">
-          <label>Prénom et nom</label>
-          <input type="text" id="reg-name" placeholder="Prénom et nom">
+          <label>Titre *</label>
+          <select id="reg-title">
+            <option value="">— Choisir —</option>
+            <option>Dr</option>
+            <option>Pr</option>
+            <option>M.</option>
+            <option>Mme</option>
+            <option>Mx</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Rôle</label>
@@ -74,6 +81,10 @@ input:focus,select:focus{border-color:#0d9488;box-shadow:0 0 0 3px rgba(13,148,1
             <option value="admin">Admin</option>
           </select>
         </div>
+      </div>
+      <div class="form-group">
+        <label>Prénom et nom *</label>
+        <input type="text" id="reg-name" placeholder="Prénom et nom">
       </div>
       <div class="form-group">
         <label>Institution / Hôpital</label>
@@ -131,7 +142,12 @@ async function doLogin(){
 }
 
 async function doRegister(){
-  var name=document.getElementById('reg-name').value.trim();
+  var tSel=document.getElementById('reg-title');
+  var title=tSel.value ? tSel.options[tSel.selectedIndex].textContent.trim() : '';
+  var bare=document.getElementById('reg-name').value.trim().replace(/^(dr|dre|pr|prof|m|mme|mlle|mr|mrs|ms|mx|miss)\.?\s+/i,'');
+  if(!title){showError('Veuillez choisir un titre');return;}
+  if(!bare){showError('Veuillez entrer votre prénom et votre nom');return;}
+  var name=title+' '+bare;
   var role=document.getElementById('reg-role').value;
   var inst=document.getElementById('reg-institution').value.trim();
   var email=document.getElementById('reg-email').value.trim();

@@ -500,7 +500,7 @@ def service_worker():
 # ══ MODULE DÉPISTAGE CLINIQUE ════════════════════════════════════════════
 @app.route('/depistage/hepatite-b')
 def depistage_hbv():
-    """Module dépistage hépatite B — contenu clinique validé par Dr M. Gassama (MD-PhD)."""
+    """Module dépistage hépatite B."""
     return render_template('depistage_hbv.html')
 
 
