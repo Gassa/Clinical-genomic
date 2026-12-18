@@ -15,7 +15,7 @@ except ImportError:
 
 SYSTEM_GENOMICS = """Tu es SenGenoScope AI — assistant expert en oncogénomique et oncopharmacogénomique clinique.
 
-Tu travailles en collaboration avec Dr. Moustapha Gassama, oncogénéticien médical et Public Health Data Scientist, Sénégal.
+Tu assistes des professionnels de santé ; la décision clinique leur appartient.
 
 PLATEFORME : 🧬 Plateforme d'Oncogénomique et Oncopharmacogénomique Clinique — SenGenoScope v1.0
 
@@ -214,7 +214,7 @@ def analyze_uploaded_file(filename: str, content: str, file_type: str, user_ques
                     live_context += f"\n🧬 ClinVar {gene}: " + "; ".join(f"{v['title']} ({v['significance']})" for v in cv) + "\n"
 
         if file_type == "vcf":
-            prompt = f"""Analyse ce fichier VCF génomique (SenGenoScope — Dr. Moustapha Gassama):
+            prompt = f"""Analyse ce fichier VCF génomique (SenGenoScope):
 FICHIER: {filename}
 ```{content[:8000]}```
 {"QUESTION: " + user_question if user_question else ""}
@@ -319,7 +319,7 @@ VARIANT: {json.dumps(variant_data, indent=2, ensure_ascii=False)}
 ### 8. RÉFÉRENCES (PMIDs)
 ### 9. LIMITATIONS
 
-*SenGenoScope v1.0 — Dr. Moustapha Gassama — À valider par un médecin généticien*
+*SenGenoScope v1.0 — À valider par un médecin généticien*
 """
         response = client.messages.create(
             model="claude-haiku-4-5-20251001", max_tokens=4000, system=SYSTEM_GENOMICS,

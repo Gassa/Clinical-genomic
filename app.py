@@ -1072,7 +1072,7 @@ def export_pdf():
 def export_csv():
     if not _last_result: return jsonify({"error":"Aucune analyse."}),400
     output=io.StringIO(); w=csv.writer(output)
-    w.writerow(["SenGenoScope v6 — Moustapha Gassama"])
+    w.writerow(["SenGenoScope"])
     w.writerow(["Requête:",_last_result.get("query","")]); w.writerow([])
     w.writerow(["=== GÈNES IDENTIFIÉS ==="]);w.writerow(["Rang","Gène","Fréquence","Sources PMIDs"])
     for i,(g,c) in enumerate((_last_result.get("gene_data",{}).get("frequency",{})).items(),1):

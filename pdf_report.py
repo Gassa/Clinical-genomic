@@ -83,7 +83,7 @@ class SGSDocTemplate(BaseDocTemplate):
 
         c.setFillColor(MID_GRAY)
         c.setFont("Helvetica-Oblique", 6.5)
-        footer = "Rapport généré par SenGenoScope · Dr. Moustapha Gassama · Oncogénéticien médical · Usage clinique confidentiel"
+        footer = "Rapport généré par SenGenoScope · Usage confidentiel"
         c.drawCentredString(w/2, 1.0*cm, footer)
 
         # Filigrane CONFIDENTIEL (léger)
@@ -148,7 +148,7 @@ def generate_pdf_report(query: str, articles: list, gene_data: dict, clinvar_res
     story.append(Paragraph("Rapport d'Analyse Génomique Clinique", title_s))
     story.append(Paragraph("Oncogénomique &amp; Oncopharmacogénomique", sub_s))
     story.append(Paragraph(
-        f"Dr. Moustapha Gassama — Oncogénéticien médical · Public Health Data Scientist<br/>"
+        f"SenGenoScope<br/>"
         f"Généré le {now}",
         author_s
     ))
@@ -321,7 +321,7 @@ def generate_pdf_report(query: str, articles: list, gene_data: dict, clinvar_res
             "<b>⚠️ Avertissement</b> — Ce rapport est un outil d'aide à la décision clinique. "
             "Toute conclusion diagnostique ou thérapeutique doit être validée par un médecin "
             "qualifié. Les données proviennent de PubMed, ClinVar, OMIM, gnomAD et COSMIC. "
-            "Usage clinique confidentiel — Dr. Moustapha Gassama, Oncogénéticien médical.",
+            "Usage confidentiel.",
             _style("Disc", fontSize=8, textColor=DARK_GRAY, leading=12, alignment=TA_JUSTIFY)
         )]],
         colWidths=[doc.width]
@@ -367,7 +367,7 @@ def generate_clinician_pdf(clinician_id,clinician_name,clinician_specialty,messa
             c.setStrokeColor(accent); c.setLineWidth(2); c.line(0,h-1.8*cm,w,h-1.8*cm)
             c.setStrokeColor(LIGHT_GRAY); c.setLineWidth(0.5); c.line(1.8*cm,1.5*cm,w-1.8*cm,1.5*cm)
             c.setFillColor(MID_GRAY); c.setFont("Helvetica-Oblique",6.5)
-            c.drawCentredString(w/2,1.0*cm,"SenGenoScope - Dr. Moustapha Gassama - Usage clinique confidentiel")
+            c.drawCentredString(w/2,1.0*cm,"SenGenoScope - Usage confidentiel")
             c.saveState(); c.setFillColor(colors.HexColor("#e2e8f0")); c.setFont("Helvetica-Bold",52)
             c.translate(w/2,h/2); c.rotate(35); c.drawCentredString(0,0,"CONFIDENTIEL"); c.restoreState()
             c.restoreState()

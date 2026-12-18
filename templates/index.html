@@ -612,7 +612,7 @@ function qs(q){document.getElementById('query').value=q;if(typeof runSearch==='f
     <span>Claude Cowork</span>
     <span style="margin-left:auto;font-size:11px;opacity:.6">↗</span>
   </a>
-  <div class="sf3">SenGenoScope v1.0 · 2026<br>Usage clinique confidentiel<br><span class="sf3-name">Moustapha Gassama</span></div>
+  <div class="sf3">SenGenoScope v1.0 · 2026<br>Usage clinique confidentiel</div>
 </aside>
 
 
@@ -1275,7 +1275,7 @@ CNV_data: PTEN del, RB1 del, CDKN2A del, ERBB2 amp..." style="width:100%;padding
   <div id="sec-ai_chat" style="display:none">
     <div class="card">
       <div class="ch">
-        <span class="ct2" data-fr="🤖 Chat IA Clinique — Moustapha Gassama" data-en="🤖 Clinical AI Chat — Moustapha Gassama">🤖 Chat IA Clinique — Moustapha Gassama</span>
+        <span class="ct2" data-fr="🤖 Chat IA Clinique" data-en="🤖 Clinical AI Chat">🤖 Chat IA Clinique</span>
         <div style="display:flex;gap:6px;align-items:center">
           <span id="aiStatusBadge" style="font-size:11px;padding:3px 9px;border-radius:12px;background:var(--s2);color:var(--mu)" data-fr="Vérification…" data-en="Checking…">Vérification…</span>
           <button class="btn bgh2 bsm" onclick="resetChat()">🗑️ Effacer</button>
@@ -4558,7 +4558,6 @@ function morphoExport() {
   const r = morphoCurrentResult;
   const db = MORPHO_DB[morphoCurrentTab];
   const txt = `RAPPORT MORPHO-GÉNÉTIQUE — SenGenoScope
-Moustapha Gassama — oncogénéticien médical | Public Health Data Scientist | Computational Pathology
 ${'='.repeat(55)}
 
 Cancer : ${db.label}
@@ -4589,8 +4588,7 @@ EXAMENS COMPLÉMENTAIRES
 ${r.examens_complementaires}
 
 ${'='.repeat(55)}
-<span data-fr="Usage clinique confidentiel · SenGenoScope" data-en="Confidential clinical use · SenGenoScope">Usage clinique confidentiel · SenGenoScope</span>
-Moustapha Gassama`;
+Généré par SenGenoScope — à valider par le clinicien responsable.`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
   a.download = 'morpho_genetique_' + morphoCurrentTab + '_' + Date.now() + '.txt';
@@ -6046,7 +6044,7 @@ function openProfile() {
           </div>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;display:block;margin-bottom:4px">Institution / Hôpital</label>
-            <input id="profileInstitution" value="${d.institution}" placeholder="Ex: CHU de Dakar, Institut Curie..." style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font-size:13px;box-sizing:border-box">
+            <input id="profileInstitution" value="${d.institution}" placeholder="Votre institution" style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font-size:13px;box-sizing:border-box">
           </div>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;display:block;margin-bottom:4px">Email</label>
@@ -6443,7 +6441,7 @@ function openSharePatient(pid, nom) {
     <div style="font-size:15px;font-weight:700;margin-bottom:4px">👥 Partager le dossier</div>
     <div style="font-size:13px;color:var(--mu);margin-bottom:16px">${nom}</div>
     <label style="font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase">Email du collègue</label>
-    <input id="shareEmailInput" type="email" placeholder="medecin@hopital.sn"
+    <input id="shareEmailInput" type="email" placeholder="collegue@institution.org"
       style="width:100%;margin-top:6px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font-size:13px;box-sizing:border-box">
     <div id="shareMsg" style="margin-top:8px;font-size:12px;min-height:20px"></div>
     <div style="display:flex;gap:8px;margin-top:16px">

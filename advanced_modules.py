@@ -526,9 +526,9 @@ SUIVI ET PROCHAINE CONSULTATION
 
 Fait à [Ville], le {consultation_date}
 
-Dr Moustapha Gassama
-Oncogénéticien médical | Public Health Data Scientist
-Service d'Oncogénétique
+[Nom du clinicien]
+[Fonction]
+[Service]
 
 ⚠️ Document généré par SenGenoScope — Usage clinique confidentiel
 Basé sur les recommandations HAS/INCa et les critères ACMG/AMP 2015
